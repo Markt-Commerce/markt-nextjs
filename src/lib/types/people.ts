@@ -165,7 +165,7 @@ export interface PointsHistory {
   next_cursor: string | null;
 }
 
-export type ReportableType = 'post' | 'product' | 'comment' | 'user';
+export type ReportableType = 'post' | 'product' | 'comment' | 'user' | 'chat_message';
 export type ReportReason =
   | 'spam'
   | 'scam_or_fraud'

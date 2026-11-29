@@ -101,7 +101,7 @@ export function ContentMenu({ target, onReported, onBlocked }: Props) {
     });
   };
 
-  const noun = target.type === 'product' ? 'listing' : target.type;
+  const noun = target.type === 'product' ? 'listing' : target.type === 'chat_message' ? 'message' : target.type;
   const reasons = REPORT_REASONS.filter((r) => !r.appliesTo || r.appliesTo.includes(target.type));
 
   return (

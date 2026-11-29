@@ -4,12 +4,16 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import type { ChatMessage, ChatMessageList } from '@/lib/types/chat';
+import type { ChatMessage, ChatMessageList, ReactionSummary, RoomDiscount } from '@/lib/types/chat';
 import { Avatar } from '@/components/feed/Avatar';
-import { markReadAction, sendMessageAction } from './actions';
+import { markReadAction, reactAction, respondDiscountAction, sendMessageAction } from './actions';
+import { AttachMenu, type DiscountTarget } from './attach-menu';
+import { ImageViewer, MessageBody, ReactionBar, productIdOf, productNameOf } from './message-parts';
 import styles from './chat.module.css';
 
-async function fetchMessages(roomId: number): Promise<ChatMessageList> {
+type Polled = ChatMessageList & { discounts?: RoomDiscount[] };
+
+async function fetchMessages(roomId: number): Promise<Polled> {
   const res = await fetch(`/api/chat/rooms/${roomId}/messages`, { cache: 'no-store' });
   if (!res.ok) return { messages: [] };
   return res.json();
@@ -26,39 +30,63 @@ function timeLabel(iso: string) {
   return d.toDateString() === new Date().toDateString() ? t : `${d.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}, ${t}`;
 }
 
+/** Cards (product, discount, offer, media) never merge into a bubble run. */
+const isCard = (m?: ChatMessage) => !!m && m.message_type !== 'text';
+
 /** Same sender within the same minute reads as one group (mobile sameMinute). */
 function sameGroup(a?: ChatMessage, b?: ChatMessage) {
-  if (!a || !b || a.sender_id !== b.sender_id) return false;
+  if (!a || !b || a.sender_id !== b.sender_id || isCard(a) || isCard(b)) return false;
   return Math.floor(toDate(a.created_at).getTime() / 60_000) === Math.floor(toDate(b.created_at).getTime() / 60_000);
 }
 
 export function Thread({
   roomId,
   currentUserId,
+  role,
+  otherUserId,
   otherAvatar,
   otherName,
   initialMessages,
+  initialReactions,
+  initialDiscounts,
 }: {
   roomId: number;
   currentUserId: string;
+  role: string;
+  otherUserId?: string;
   otherAvatar: string | null;
   otherName: string;
   initialMessages: ChatMessage[];
+  initialReactions: Record<number, ReactionSummary[]>;
+  initialDiscounts: RoomDiscount[];
 }) {
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['chat-messages', roomId],
     queryFn: () => fetchMessages(roomId),
-    initialData: { messages: initialMessages },
+    initialData: { messages: initialMessages, discounts: initialDiscounts } as Polled,
     refetchInterval: 2000,
   });
   const [optimistic, setOptimistic] = useState<ChatMessage[]>([]);
-  const messages = [...data.messages, ...optimistic.filter((o) => !data.messages.some((m) => m.content === o.content && m.sender_id === o.sender_id && m.id > 0 && Math.abs(toDate(m.created_at).getTime() - toDate(o.created_at).getTime()) < 60_000))];
+  const messages = [
+    ...data.messages,
+    ...optimistic.filter(
+      (o) => !data.messages.some((m) => m.content === o.content && m.sender_id === o.sender_id && Math.abs(toDate(m.created_at).getTime() - toDate(o.created_at).getTime()) < 60_000)
+    ),
+  ];
+  const discountStatus = new Map((data.discounts ?? initialDiscounts).map((d) => [d.id, d.status]));
+  const [reactions, setReactions] = useState<Record<number, ReactionSummary[]>>(initialReactions);
+  const [viewer, setViewer] = useState<string | null>(null);
+  const [discountFor, setDiscountFor] = useState<DiscountTarget | null>(null);
+  const [busyDiscount, setBusyDiscount] = useState<number | null>(null);
   const [content, setContent] = useState('');
   const [, startTransition] = useTransition();
   const [error, setError] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const isBuyer = role === 'buyer';
+  const isSeller = role === 'seller';
+  const offersSent = messages.filter((m) => m.message_type === 'discount' && m.sender_id === currentUserId).length;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
@@ -67,6 +95,8 @@ export function Thread({
   useEffect(() => {
     markReadAction(roomId);
   }, [roomId]);
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['chat-messages', roomId] });
 
   const send = () => {
     const text = content.trim();
@@ -93,8 +123,36 @@ export function Thread({
         setContent(text);
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: ['chat-messages', roomId] });
+      await refresh();
       setOptimistic((o) => o.filter((m) => m.id !== temp.id));
+    });
+  };
+
+  /** Optimistic, then the server; rolled back if it refuses (mobile applyReactionAdded/Removed). */
+  const toggleReaction = (m: ChatMessage, type: string, add: boolean) => {
+    const before = reactions[m.id] ?? [];
+    const apply = (list: ReactionSummary[], on: boolean) => {
+      const found = list.find((r) => r.reaction_type === type);
+      if (on) {
+        return found
+          ? list.map((r) => (r.reaction_type === type ? { ...r, count: r.has_reacted ? r.count : r.count + 1, has_reacted: true } : r))
+          : [...list, { reaction_type: type, count: 1, has_reacted: true }];
+      }
+      return list.map((r) => (r.reaction_type === type ? { ...r, count: Math.max(0, r.count - (r.has_reacted ? 1 : 0)), has_reacted: false } : r)).filter((r) => r.count > 0);
+    };
+    setReactions((all) => ({ ...all, [m.id]: apply(before, add) }));
+    startTransition(async () => {
+      if (!(await reactAction(m.id, type, add)).ok) setReactions((all) => ({ ...all, [m.id]: before }));
+    });
+  };
+
+  const respondDiscount = (id: number, r: 'accepted' | 'rejected') => {
+    setBusyDiscount(id);
+    startTransition(async () => {
+      const res = await respondDiscountAction(id, r);
+      if (res.error) setError(res.error);
+      await refresh();
+      setBusyDiscount(null);
     });
   };
 
@@ -109,26 +167,38 @@ export function Thread({
         )}
         {messages.map((m, i) => {
           const mine = m.sender_id === currentUserId;
-          const prev = messages[i - 1];
-          const next = messages[i + 1];
-          const continuesPrev = sameGroup(prev, m);
-          const continuesNext = sameGroup(m, next);
+          const continuesPrev = sameGroup(messages[i - 1], m);
+          const continuesNext = sameGroup(m, messages[i + 1]);
+          const shapeClass = cn(
+            continuesPrev && (mine ? styles.joinTopMine : styles.joinTopTheirs),
+            continuesNext ? (mine ? styles.joinBottomMine : styles.joinBottomTheirs) : mine ? styles.tailMine : styles.tailTheirs,
+            m.id < 0 && styles.sending
+          );
+          const pid = productIdOf(m);
           return (
             <div key={m.id} className={cn(styles.row, mine && styles.rowMine, !continuesPrev && styles.rowGap)}>
               {!mine && <span className={styles.rowAvatar}>{!continuesNext ? <Avatar src={otherAvatar} name={otherName} size={30} /> : null}</span>}
               <div className={cn(styles.stack, mine && styles.stackMine)}>
-                <div
-                  className={cn(
-                    styles.bubble,
-                    mine ? styles.bubbleMine : styles.bubbleTheirs,
-                    continuesPrev && (mine ? styles.joinTopMine : styles.joinTopTheirs),
-                    continuesNext ? (mine ? styles.joinBottomMine : styles.joinBottomTheirs) : mine ? styles.tailMine : styles.tailTheirs,
-                    m.id < 0 && styles.sending
-                  )}
-                >
-                  {m.content}
-                </div>
+                <MessageBody
+                  message={m}
+                  shape={{ mine, className: shapeClass }}
+                  isBuyer={isBuyer}
+                  discountStatus={m.message_data?.discount_id ? (discountStatus.get(Number(m.message_data.discount_id)) ?? null) : null}
+                  onOpenImage={setViewer}
+                  onRespondDiscount={respondDiscount}
+                  discountBusy={busyDiscount === Number(m.message_data?.discount_id)}
+                />
                 {!continuesNext && <span className={styles.time}>{m.id < 0 ? 'Sending…' : timeLabel(m.created_at)}</span>}
+                <ReactionBar
+                  message={m}
+                  mine={mine}
+                  reactions={reactions[m.id] ?? []}
+                  onToggle={(type, add) => toggleReaction(m, type, add)}
+                  canOfferDiscount={isSeller && !!pid}
+                  onOfferDiscount={() => setDiscountFor({ productId: pid ?? undefined, productName: productNameOf(m) })}
+                  otherUserId={otherUserId}
+                  otherName={otherName}
+                />
               </div>
             </div>
           );
@@ -163,11 +233,21 @@ export function Thread({
               }
             }}
           />
+          <AttachMenu
+            roomId={roomId}
+            role={role}
+            onSent={refresh}
+            discountFor={discountFor}
+            onDiscountClosed={() => setDiscountFor(null)}
+            offersCount={offersSent}
+          />
         </div>
         <button type="submit" className={styles.send} disabled={!content.trim()} aria-label="Send message">
           <Send size={20} />
         </button>
       </form>
+
+      <ImageViewer url={viewer} onClose={() => setViewer(null)} />
     </>
   );
 }

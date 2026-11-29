@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getForwardedCookie, requireSession } from '@/lib/api/session';
-import { listChatRooms, listMessages } from '@/lib/api/chat';
+import { getReactions, listChatRooms, listMessages, listRoomDiscounts } from '@/lib/api/chat';
+import type { ReactionSummary } from '@/lib/types/chat';
 import { safeFetch } from '@/lib/api/safe';
 import { Avatar } from '@/components/feed/Avatar';
 import { BackButton } from '@/components/feed/BackButton';
@@ -21,6 +22,14 @@ export default async function ChatDetailPage({ params }: { params: Promise<{ id:
     safeFetch(() => listMessages(roomId, cookie), { messages: [] }),
   ]);
   const room = roomsData.rooms.find((r) => r.id === roomId);
+  // Reactions are per message on this API; load them for the recent ones
+  // (mobile fetchReactionsForMessages does the same).
+  const recent = messagesData.messages.filter((m) => m.id > 0).slice(-40);
+  const [reactionPairs, discounts] = await Promise.all([
+    Promise.all(recent.map(async (m) => [m.id, await safeFetch(() => getReactions(m.id, cookie), [])] as const)),
+    safeFetch(() => listRoomDiscounts(roomId, cookie), []),
+  ]);
+  const reactions: Record<number, ReactionSummary[]> = Object.fromEntries(reactionPairs.filter(([, r]) => r.length > 0));
   const other = room?.other_user;
 
   return (
@@ -63,7 +72,17 @@ export default async function ChatDetailPage({ params }: { params: Promise<{ id:
           </Link>
         )}
 
-        <Thread roomId={roomId} currentUserId={user.id} otherAvatar={other?.profile_picture ?? null} otherName={other?.username ?? ''} initialMessages={messagesData.messages} />
+        <Thread
+          roomId={roomId}
+          currentUserId={user.id}
+          role={user.current_role}
+          otherUserId={other?.id}
+          otherAvatar={other?.profile_picture ?? null}
+          otherName={other?.username ?? ''}
+          initialMessages={messagesData.messages}
+          initialReactions={reactions}
+          initialDiscounts={discounts}
+        />
       </div>
     </Screen>
   );
