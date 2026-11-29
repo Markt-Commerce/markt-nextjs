@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-storage";
+import { AppPrompt } from "@/components/app-prompt/AppPrompt";
+import { IOS_APP_ID } from "@/lib/app-links";
 
 export const metadata: Metadata = {
   title: {
@@ -10,6 +12,8 @@ export const metadata: Metadata = {
   },
   description:
     "Markt is a social-first commerce platform connecting local sellers and buyers — discover products through people, not just listings.",
+  // Safari's own Smart App Banner, once the App Store id is configured.
+  ...(IOS_APP_ID ? { itunes: { appId: IOS_APP_ID } } : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         // mismatch warning that has nothing to do with this app's code.
         suppressHydrationWarning
       >
+        <AppPrompt />
         <Providers>{children}</Providers>
       </body>
     </html>
