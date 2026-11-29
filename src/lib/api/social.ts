@@ -38,14 +38,15 @@ export async function createPost(
   caption: string,
   mediaIds: number[],
   productIds: string[],
-  cookie: string | undefined
+  cookie: string | undefined,
+  status: 'active' | 'draft' = 'active'
 ): Promise<PostDetail> {
   return apiFetch<PostDetail>('/socials/posts', {
     method: 'POST',
     cookie,
     body: {
       caption,
-      status: 'active',
+      status,
       ...(mediaIds.length ? { media_ids: mediaIds } : {}),
       ...(productIds.length ? { products: productIds.map((product_id) => ({ product_id })) } : {}),
     },

@@ -1,0 +1,78 @@
+/* Profile + shop header — X profile layout. */
+
+.cover {
+  height: 12.5rem;
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--brand) 0%, transparent 55%),
+    radial-gradient(120% 140% at 100% 100%, var(--tile-butter) 0%, transparent 60%),
+    var(--brand-soft);
+}
+.coverImg { height: 12.5rem; background: var(--surface-sunken); overflow: hidden; }
+.coverImg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 1rem; margin-top: -4.2rem; }
+.avatarRing { border: 4px solid var(--surface); border-radius: 999px; background: var(--surface); display: inline-flex; }
+.shopMark { border: 4px solid var(--surface); border-radius: 22px; background: var(--surface); display: inline-flex; overflow: hidden; }
+
+.actions { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.6rem; }
+.menuRing { border: 1px solid var(--border-strong); border-radius: 999px; width: 2.3rem; height: 2.3rem; display: inline-flex; align-items: center; justify-content: center; }
+.menuRing > div { margin: 0; }
+.menuRing button[aria-haspopup] { margin: 0; color: var(--text); }
+.editBtn, .ghostBtn {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: transparent;
+  text-decoration: none;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.editBtn:hover, .ghostBtn:hover { background: var(--surface-hover); }
+
+.info { padding: 0.75rem 1rem 0; }
+.name { margin: 0; display: flex; align-items: center; gap: 0.35rem; font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+.verified { color: var(--brand); flex-shrink: 0; }
+.handle { margin: 0.1rem 0 0; color: var(--text-muted); font-size: 0.95rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+.badge { font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--surface-sunken); color: var(--text-muted); }
+.bio { margin: 0.7rem 0 0; font-size: 0.96rem; line-height: 1.5; color: var(--text); white-space: pre-wrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.7rem 0 0; color: var(--text-muted); font-size: 0.92rem; }
+.meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.counts { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin: 0.7rem 0 0; font-size: 0.92rem; color: var(--text-muted); }
+.counts strong { color: var(--text); }
+.counts a { color: inherit; text-decoration: none; }
+.counts a:hover { text-decoration: underline; }
+
+.shopCard {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+.shopCard:hover { background: var(--surface-2); }
+.shopIcon { width: 2.5rem; height: 2.5rem; border-radius: 10px; background: var(--brand-soft); color: var(--brand-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.shopText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shopText span { font-size: 0.84rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.2rem; }
+.shopText svg { color: var(--star); }
+.shopCta { font-weight: 700; font-size: 0.85rem; color: var(--brand-text); }
+
+.tabs { display: flex; margin-top: 0.9rem; border-bottom: 1px solid var(--border); }
+
+/* Shop extras */
+.policyList { margin: 0.9rem 0 0; display: grid; gap: 0.5rem; }
+.policy { display: flex; gap: 0.6rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: var(--surface-2); font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; }
+.policy strong { color: var(--text); text-transform: capitalize; display: block; }
+.policy svg { flex-shrink: 0; margin-top: 0.15rem; color: var(--brand-text); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.7rem; }
+.chip { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }

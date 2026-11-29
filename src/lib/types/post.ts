@@ -6,11 +6,14 @@ export interface UserSimple {
 
 export interface PostMedia {
   id: number;
-  media?: { id: number; original_url?: string; thumbnail_url?: string };
+  aspect_ratio?: string;
+  media?: { id: number; original_url?: string; thumbnail_url?: string; media_type?: string; alt_text?: string | null };
 }
 
 export interface PostProduct {
   product_id: string;
+  /** The card for the tagged product; null when it was deleted. */
+  product?: { id: string; name: string; price: number; image_url?: string | null; shop_name?: string | null; is_available?: boolean } | null;
 }
 
 export interface Post {
@@ -26,6 +29,11 @@ export interface Post {
 
 export interface PostDetail extends Post {
   products?: PostProduct[];
+  liked_by_me?: boolean;
+  is_saved?: boolean;
+  likes_count?: number;
+  comments_count?: number;
+  niche_context?: { niche_id: string; niche_name: string } | null;
   status?: 'draft' | 'active' | 'archived' | 'deleted';
 }
 
