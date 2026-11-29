@@ -3,6 +3,7 @@ import { BadgeCheck, Star } from 'lucide-react';
 import { discountPercent, hasDiscount, isOutOfStock, primaryImageUrl, type Product } from '@/lib/types/product';
 import { FavoriteButton } from './FavoriteButton';
 import styles from './ProductCard.module.css';
+import { formatNaira } from '@/lib/types/business';
 
 export function ProductCard({
   product,
@@ -59,8 +60,8 @@ export function ProductCard({
         )}
 
         <div className={styles.priceRow}>
-          <span className={styles.price}>${product.price.toFixed(2)}</span>
-          {discounted && <span className={styles.comparePrice}>${product.compare_at_price!.toFixed(2)}</span>}
+          <span className={styles.price}>{formatNaira(product.price)}</span>
+          {discounted && <span className={styles.comparePrice}>{formatNaira(product.compare_at_price!)}</span>}
         </div>
       </div>
     </Link>

@@ -135,3 +135,5 @@
 
 .errorText { color: var(--danger-text); font-size: 0.82rem; margin-top: 0.75rem; }
 .successText { color: var(--success-text); font-size: 0.82rem; margin-top: 0.75rem; }
+
+.body { padding: 1.25rem 1rem 3rem; }

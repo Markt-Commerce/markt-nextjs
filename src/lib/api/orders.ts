@@ -1,6 +1,6 @@
 import 'server-only';
 import { apiFetch } from './client';
-import type { BuyerOrder, Order, Tracking } from '@/lib/types/order';
+import type { BuyerOrder, Order, SellerOrderItem, Tracking } from '@/lib/types/order';
 
 /** `isBusiness`: true for Markt Business orders only, false for consumer only. */
 export async function listOrders(cookie: string | undefined, opts: { isBusiness?: boolean } = {}): Promise<BuyerOrder[]> {
@@ -18,4 +18,9 @@ export async function trackOrder(id: string, cookie: string | undefined): Promis
 
 export async function cancelOrder(id: string, reason: string | undefined, cookie: string | undefined): Promise<void> {
   await apiFetch(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST', cookie, body: { reason } });
+}
+
+export async function listSellerOrderItems(cookie: string | undefined, perPage = 50): Promise<SellerOrderItem[]> {
+  const res = await apiFetch<{ items: SellerOrderItem[] }>(`/orders/seller?per_page=${perPage}`, { cookie, cache: 'no-store' });
+  return res.items ?? [];
 }

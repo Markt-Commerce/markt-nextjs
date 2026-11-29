@@ -7,6 +7,7 @@ import { getFavoriteIds } from '@/lib/favorites-storage';
 import { primaryImageUrl, type Product } from '@/lib/types/product';
 import { getFavoriteProductsAction } from './actions';
 import styles from './page.module.css';
+import { formatNaira } from '@/lib/types/business';
 
 export default function FavoritesPage() {
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -40,7 +41,7 @@ export default function FavoritesPage() {
               />
               <div className={styles.body}>
                 <p className={styles.name}>{product.name}</p>
-                <p className={styles.price}>${product.price.toFixed(2)}</p>
+                <p className={styles.price}>{formatNaira(product.price)}</p>
               </div>
             </Link>
           ))}

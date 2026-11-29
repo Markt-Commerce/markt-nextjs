@@ -17,6 +17,7 @@ import { getForwardedCookie, requireSession } from '@/lib/api/session';
 import { getAnalyticsOverview, getStartCards } from '@/lib/api/seller';
 import { safeFetch } from '@/lib/api/safe';
 import styles from './page.module.css';
+import { formatNaira } from '@/lib/types/business';
 
 interface Tile {
   href: string;
@@ -40,7 +41,7 @@ function tilesFor(isSeller: boolean, styleMap: Record<string, string>): Tile[] {
       wide: true,
     },
     {
-      href: '/app/community/social-feed',
+      href: '/app/home',
       icon: Users,
       title: 'Community',
       copy: 'See what people are finding.',
@@ -159,7 +160,7 @@ export default async function DashboardPage() {
           <div className={styles.analyticsGrid}>
             <div className={styles.stat}>
               <p className={styles.statLabel}>Revenue</p>
-              <p className={styles.statValue}>{analytics ? `$${analytics.revenue_30d.toFixed(2)}` : '—'}</p>
+              <p className={styles.statValue}>{analytics ? formatNaira(analytics.revenue_30d) : '—'}</p>
             </div>
             <div className={styles.stat}>
               <p className={styles.statLabel}>Orders</p>

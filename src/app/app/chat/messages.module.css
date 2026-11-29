@@ -1,0 +1,18 @@
+/* Mobile messages tab: header px-6 pt-6 pb-4 border-b, text-2xl bold; rows px-6 py-5, 56px rounded avatar */
+.head { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+.head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.search { margin-top: 1rem; }
+.list { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); color: inherit; text-decoration: none; }
+.row:hover { background: var(--surface-hover); }
+.avatar { position: relative; display: inline-flex; flex-shrink: 0; }
+.avatarSquare { border-radius: 8px !important; }
+.unreadDot { position: absolute; right: 0; bottom: 0; width: 0.875rem; height: 0.875rem; border-radius: 4px; background: var(--brand); border: 2px solid var(--bg); }
+.body { flex: 1; min-width: 0; margin-left: 1rem; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.125rem; }
+.top strong { font-size: 1rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time { font-size: 0.75rem; color: var(--text-muted); flex-shrink: 0; }
+.timeUnread { color: var(--text); font-weight: 700; }
+.product { font-size: 0.75rem; margin-bottom: 0.125rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview { font-size: 0.875rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.previewUnread { color: var(--text); font-weight: 500; }

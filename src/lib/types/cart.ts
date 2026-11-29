@@ -33,3 +33,14 @@ export function cartSubtotal(cart: Cart): number {
 export function cartTotalItems(cart: Cart): number {
   return cart.items.reduce((sum, item) => sum + item.quantity, 0);
 }
+
+/** GET /cart/groups — the cart split by shop (mobile's CartGroupCard). */
+export interface CartGroup {
+  seller_id: number | null;
+  shop_name: string | null;
+  shop_slug: string | null;
+  banner_url: string | null;
+  item_count: number;
+  subtotal: number;
+  items: CartItem[];
+}

@@ -1,52 +1,63 @@
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { getForwardedCookie } from '@/lib/api/session';
 import { listChatRooms } from '@/lib/api/chat';
 import { safeFetch } from '@/lib/api/safe';
+import { compactAge } from '@/lib/types/feed';
 import { cn } from '@/lib/cn';
-import styles from './page.module.css';
+import { Avatar } from '@/components/feed/Avatar';
+import { EmptyState, MButton, SearchField } from '@/components/m';
+import { Screen } from '@/components/m/Screen';
+import styles from './messages.module.css';
 
-export default async function ChatOverviewPage() {
+/** Mobile app/(tabs)/messages.tsx. */
+export default async function ChatOverviewPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = (await searchParams).q?.trim().toLowerCase() ?? '';
   const cookie = await getForwardedCookie();
   const data = await safeFetch(() => listChatRooms(cookie), { rooms: [] });
+  const rooms = data.rooms.filter(
+    (r) => !q || `${r.other_user.username} ${r.product?.name ?? ''} ${r.last_message?.content ?? ''}`.toLowerCase().includes(q)
+  );
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headRow}>
-        <h1 className={styles.title}>Messages
-        </h1>
-        <Link href="/app/chat/start" className={styles.newChatBtn}>
-          <Plus size={14} /> New Chat
-        </Link>
+    <Screen label="Messages">
+      <div className={styles.head}>
+        <h1>Messages</h1>
+        <SearchField placeholder="Search conversations" defaultValue={q || undefined} className={styles.search} />
       </div>
 
-      {data.rooms.length === 0 && (
-        <div className={styles.emptyState}>
-          No conversations yet. <Link href="/app/chat/start">Start a chat</Link> with a seller.
-        </div>
+      {rooms.length === 0 ? (
+        <EmptyState
+          icon={MessageCircle}
+          title={q ? 'No conversations match' : 'No messages yet'}
+          body={q ? 'Try a different name or product.' : 'Chat with a seller from any product, shop or request — conversations show up here.'}
+          action={q ? undefined : <MButton href="/app/chat/start">Start a chat</MButton>}
+        />
+      ) : (
+        <ul className={styles.list}>
+          {rooms.map((room) => {
+            const unread = room.unread_count > 0;
+            return (
+              <li key={room.id}>
+                <Link href={`/app/chat/${room.id}`} className={styles.row}>
+                  <span className={styles.avatar}>
+                    <Avatar src={room.other_user.profile_picture} name={room.other_user.username} size={56} className={styles.avatarSquare} />
+                    {unread && <span className={styles.unreadDot} aria-label={`${room.unread_count} unread`} />}
+                  </span>
+                  <span className={styles.body}>
+                    <span className={styles.top}>
+                      <strong>{room.other_user.username}</strong>
+                      {room.last_message_at && <span className={cn(styles.time, unread && styles.timeUnread)}>{compactAge(room.last_message_at)}</span>}
+                    </span>
+                    {room.product && <span className={styles.product}>Re: {room.product.name}</span>}
+                    <span className={cn(styles.preview, unread && styles.previewUnread)}>{room.last_message?.content ?? 'No messages yet'}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
-
-      {data.rooms.length > 0 && (
-        <div className={styles.list}>
-          {data.rooms.map((room) => (
-            <Link key={room.id} href={`/app/chat/${room.id}`} className={styles.row}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={room.other_user.profile_picture ?? '/Logo.png'} alt="" className={styles.avatar} />
-              <div className={styles.rowBody}>
-                <div className={styles.rowHead}>
-                  <span className={styles.username}>{room.other_user.username}</span>
-                  {room.last_message_at && <span className={styles.time}>{new Date(room.last_message_at).toLocaleDateString()}</span>}
-                </div>
-                <p className={cn(styles.preview, room.unread_count > 0 && styles.previewUnread)}>
-                  {room.last_message?.content ?? 'No messages yet'}
-                </p>
-                {room.product && <p className={styles.productTag}>Re: {room.product.name}</p>}
-              </div>
-              {room.unread_count > 0 && <span className={styles.unreadBadge}>{room.unread_count}</span>}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
+    </Screen>
   );
 }

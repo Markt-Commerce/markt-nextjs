@@ -16,7 +16,7 @@ export function OfferForm({ requestId, quantityUnit }: { requestId: string; quan
       <p className={styles.sectionTitle}>Make an Offer</p>
       <div className={styles.field}>
         <label htmlFor="price">Your price</label>
-        <input id="price" name="price" type="number" min={0} step="0.01" className={styles.input} placeholder={quantityUnit !== undefined ? '₦' : '$'} required />
+        <input id="price" name="price" type="number" min={0} step="0.01" className={styles.input} placeholder="₦" required />
       </div>
       {quantityUnit !== undefined && (
         <div className={styles.field}>
