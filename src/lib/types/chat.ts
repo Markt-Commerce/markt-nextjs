@@ -54,6 +54,8 @@ export interface ChatMessageData {
   minimum_order_amount?: number | null;
   discount_message?: string | null;
   status?: string | null;
+  /** Reactions, when the list endpoint includes them (markt_python#178). */
+  reactions?: ReactionSummary[];
   [key: string]: unknown;
 }
 

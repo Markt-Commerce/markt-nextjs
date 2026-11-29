@@ -89,7 +89,7 @@ export function AttachMenu({
       <input
         ref={fileRef}
         type="file"
-        accept="image/*"
+        accept="image/*,video/*"
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -113,8 +113,8 @@ export function AttachMenu({
               <ImagePlus size={18} />
             </span>
             <span>
-              <strong>Photos</strong>
-              <small>Send a picture</small>
+              <strong>Photos & videos</strong>
+              <small>Send a picture or a clip</small>
             </span>
           </button>
           {isSeller && (

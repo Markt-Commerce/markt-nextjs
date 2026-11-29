@@ -6,7 +6,7 @@ import { Send } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import type { ChatMessage, ChatMessageList, ReactionSummary, RoomDiscount } from '@/lib/types/chat';
 import { Avatar } from '@/components/feed/Avatar';
-import { markReadAction, reactAction, respondDiscountAction, sendMessageAction } from './actions';
+import { markReadAction, reactAction, respondDiscountAction, respondOfferAction, sendMessageAction } from './actions';
 import { AttachMenu, type DiscountTarget } from './attach-menu';
 import { ImageViewer, MessageBody, ReactionBar, productIdOf, productNameOf } from './message-parts';
 import styles from './chat.module.css';
@@ -75,7 +75,13 @@ export function Thread({
     ),
   ];
   const discountStatus = new Map((data.discounts ?? initialDiscounts).map((d) => [d.id, d.status]));
-  const [reactions, setReactions] = useState<Record<number, ReactionSummary[]>>(initialReactions);
+  // Reactions come with each polled message once the server sends them
+  // (markt_python#178); until then, the set loaded with the page. A local
+  // override covers the moment between tapping and the next poll.
+  const [overrides, setOverrides] = useState<Record<number, ReactionSummary[]>>({});
+  const reactionsOf = (m: ChatMessage): ReactionSummary[] =>
+    overrides[m.id] ?? (Array.isArray(m.message_data?.reactions) ? m.message_data!.reactions! : (initialReactions[m.id] ?? []));
+  const [busyOffer, setBusyOffer] = useState<number | null>(null);
   const [viewer, setViewer] = useState<string | null>(null);
   const [discountFor, setDiscountFor] = useState<DiscountTarget | null>(null);
   const [busyDiscount, setBusyDiscount] = useState<number | null>(null);
@@ -130,7 +136,7 @@ export function Thread({
 
   /** Optimistic, then the server; rolled back if it refuses (mobile applyReactionAdded/Removed). */
   const toggleReaction = (m: ChatMessage, type: string, add: boolean) => {
-    const before = reactions[m.id] ?? [];
+    const before = reactionsOf(m);
     const apply = (list: ReactionSummary[], on: boolean) => {
       const found = list.find((r) => r.reaction_type === type);
       if (on) {
@@ -140,9 +146,34 @@ export function Thread({
       }
       return list.map((r) => (r.reaction_type === type ? { ...r, count: Math.max(0, r.count - (r.has_reacted ? 1 : 0)), has_reacted: false } : r)).filter((r) => r.count > 0);
     };
-    setReactions((all) => ({ ...all, [m.id]: apply(before, add) }));
+    setOverrides((all) => ({ ...all, [m.id]: apply(before, add) }));
     startTransition(async () => {
-      if (!(await reactAction(m.id, type, add)).ok) setReactions((all) => ({ ...all, [m.id]: before }));
+      const ok = (await reactAction(m.id, type, add)).ok;
+      if (!ok) {
+        setOverrides((all) => ({ ...all, [m.id]: before }));
+        return;
+      }
+      await refresh();
+      // Once the poll carries reactions it is the truth and the override can
+      // go; an older server doesn't send them, so the override stays.
+      const fresh = queryClient.getQueryData<Polled>(['chat-messages', roomId])?.messages.find((x) => x.id === m.id);
+      if (Array.isArray(fresh?.message_data?.reactions)) {
+        setOverrides((all) => {
+          const next = { ...all };
+          delete next[m.id];
+          return next;
+        });
+      }
+    });
+  };
+
+  const respondOffer = (id: number, r: 'accept' | 'reject') => {
+    setBusyOffer(id);
+    startTransition(async () => {
+      const res = await respondOfferAction(id, r);
+      if (res.error) setError(res.error);
+      await refresh();
+      setBusyOffer(null);
     });
   };
 
@@ -187,12 +218,14 @@ export function Thread({
                   onOpenImage={setViewer}
                   onRespondDiscount={respondDiscount}
                   discountBusy={busyDiscount === Number(m.message_data?.discount_id)}
+                  onRespondOffer={respondOffer}
+                  offerBusy={busyOffer === m.offer?.id}
                 />
                 {!continuesNext && <span className={styles.time}>{m.id < 0 ? 'Sending…' : timeLabel(m.created_at)}</span>}
                 <ReactionBar
                   message={m}
                   mine={mine}
-                  reactions={reactions[m.id] ?? []}
+                  reactions={reactionsOf(m)}
                   onToggle={(type, add) => toggleReaction(m, type, add)}
                   canOfferDiscount={isSeller && !!pid}
                   onOfferDiscount={() => setDiscountFor({ productId: pid ?? undefined, productName: productNameOf(m) })}

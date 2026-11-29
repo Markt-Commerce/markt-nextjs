@@ -9,6 +9,7 @@ import {
   markMessagesRead,
   removeReaction,
   respondToDiscount,
+  respondToOffer,
   sendChatMessage,
   sendMessage,
 } from '@/lib/api/chat';
@@ -37,11 +38,15 @@ export async function sendMessageAction(roomId: number, content: string): Promis
   return {};
 }
 
-/** Upload a photo, then send it as an image message (mobile: Photos in the attach sheet). */
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+/** Upload a photo or video, then send it as an image/video message (mobile: Photos in the attach sheet). */
 export async function sendImageAction(roomId: number, formData: FormData): Promise<{ error?: string }> {
   const file = formData.get('file');
-  if (!(file instanceof File) || file.size === 0) return { error: 'Choose a photo.' };
-  if (!file.type.startsWith('image/')) return { error: 'Only photos can be sent here.' };
+  if (!(file instanceof File) || file.size === 0) return { error: 'Choose a photo or video.' };
+  const isVideo = file.type.startsWith('video/');
+  if (!isVideo && !file.type.startsWith('image/')) return { error: 'Only photos and videos can be sent here.' };
+  if (isVideo && file.size > MAX_VIDEO_BYTES) return { error: 'Videos can be up to 50 MB.' };
   const cookie = await getForwardedCookie();
   let url: string | undefined;
   try {
@@ -50,13 +55,13 @@ export async function sendImageAction(roomId: number, formData: FormData): Promi
     const media = await uploadMedia(fd, cookie);
     url = media.original_url;
   } catch {
-    return { error: 'Could not upload that photo.' };
+    return { error: `Could not upload that ${isVideo ? 'video' : 'photo'}.` };
   }
-  if (!url) return { error: 'Could not upload that photo.' };
+  if (!url) return { error: `Could not upload that ${isVideo ? 'video' : 'photo'}.` };
   try {
-    await sendChatMessage(roomId, { content: url, message_type: 'image', message_data: { url } }, cookie);
+    await sendChatMessage(roomId, { content: url, message_type: isVideo ? 'video' : 'image', message_data: { url } }, cookie);
   } catch (err) {
-    return fail(err, 'Could not send the photo.');
+    return fail(err, `Could not send the ${isVideo ? 'video' : 'photo'}.`);
   }
   revalidatePath('/app/chat');
   return {};
@@ -99,6 +104,17 @@ export async function reactAction(messageId: number, type: string, add: boolean)
   } catch {
     return { ok: false };
   }
+}
+
+export async function respondOfferAction(offerId: number, response: 'accept' | 'reject'): Promise<{ error?: string }> {
+  try {
+    await respondToOffer(offerId, response, await getForwardedCookie());
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 409) return { error: 'That offer was already answered.' };
+    if (err instanceof ApiError && err.status === 404) return { error: 'Answering offers needs the latest server update.' };
+    return fail(err, 'Could not respond to the offer.');
+  }
+  return {};
 }
 
 export async function respondDiscountAction(discountId: number, response: 'accepted' | 'rejected'): Promise<{ error?: string }> {

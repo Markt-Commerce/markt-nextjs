@@ -32,7 +32,7 @@ export async function markMessagesRead(roomId: number, cookie: string | undefine
 /** Any message type the API accepts (text, image, product, offer) with its data. */
 export async function sendChatMessage(
   roomId: number,
-  body: { content: string; message_type: 'text' | 'image' | 'product' | 'offer'; message_data?: Record<string, unknown> },
+  body: { content: string; message_type: 'text' | 'image' | 'video' | 'product' | 'offer'; message_data?: Record<string, unknown> },
   cookie: string | undefined
 ): Promise<ChatMessage> {
   return apiFetch<ChatMessage>(`/chats/rooms/${roomId}/messages`, { method: 'POST', cookie, body });
@@ -75,4 +75,9 @@ export async function createRoomDiscount(
 
 export async function respondToDiscount(discountId: number, response: 'accepted' | 'rejected', cookie: string | undefined): Promise<void> {
   await apiFetch(`/chats/discounts/${discountId}/respond`, { method: 'POST', cookie, body: { response } });
+}
+
+/** Accept or reject a price offer (markt_python#178: POST /chats/offers/<id>/respond). */
+export async function respondToOffer(offerId: number, response: 'accept' | 'reject', cookie: string | undefined): Promise<void> {
+  await apiFetch(`/chats/offers/${offerId}/respond`, { method: 'POST', cookie, body: { response } });
 }

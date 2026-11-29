@@ -99,6 +99,8 @@ export function MessageBody({
   onOpenImage,
   onRespondDiscount,
   discountBusy,
+  onRespondOffer,
+  offerBusy,
 }: {
   message: ChatMessage;
   shape: BubbleShape;
@@ -107,6 +109,8 @@ export function MessageBody({
   onOpenImage: (url: string) => void;
   onRespondDiscount: (id: number, r: 'accepted' | 'rejected') => void;
   discountBusy: boolean;
+  onRespondOffer: (id: number, r: 'accept' | 'reject') => void;
+  offerBusy: boolean;
 }) {
   const bubble = cn(styles.bubble, shape.mine ? styles.bubbleMine : styles.bubbleTheirs, shape.className);
 
@@ -170,18 +174,38 @@ export function MessageBody({
   }
 
   if (m.message_type === 'offer') {
-    const amount = Number(m.offer?.price ?? m.offer?.offer_amount ?? m.content ?? 0);
+    const amount = Number(m.offer?.price ?? m.offer?.offer_amount ?? m.message_data?.offer_amount ?? 0);
     const status = m.offer?.status;
+    const note = m.offer?.message ?? (m.message_data?.offer_message as string | undefined);
+    // Whoever the offer was made *to* answers it, once (markt_python#178).
+    const canAnswer = !shape.mine && status === 'pending' && !!m.offer?.id;
     return (
       <div className={styles.offer}>
         <div className={styles.offerHead}>
           <span className={styles.cardKicker}>Price offer</span>
           <strong className={styles.offerAmount}>{formatNaira(amount)}</strong>
-          {m.offer?.message && <span className={styles.cardText}>{m.offer.message}</span>}
+          {m.message_data?.product_name && <span className={styles.cardText}>for {String(m.message_data.product_name)}</span>}
+          {note && <span className={styles.cardText}>{note}</span>}
         </div>
-        {status && <div className={styles.offerStatus}>{status === 'pending' ? 'Waiting for a reply' : status}</div>}
+        {canAnswer ? (
+          <div className={styles.discountActions}>
+            <button type="button" className={styles.discountAccept} disabled={offerBusy} onClick={() => onRespondOffer(m.offer!.id!, 'accept')}>
+              {offerBusy ? 'Working…' : 'Accept'}
+            </button>
+            <button type="button" className={styles.discountDecline} disabled={offerBusy} onClick={() => onRespondOffer(m.offer!.id!, 'reject')}>
+              Decline
+            </button>
+          </div>
+        ) : (
+          status && <div className={styles.offerStatus}>{status === 'pending' ? 'Waiting for a reply' : status}</div>
+        )}
       </div>
     );
+  }
+
+  if (m.message_type === 'offer_response') {
+    const accepted = m.message_data?.response === 'accepted';
+    return <div className={cn(styles.systemNote, accepted && styles.systemNoteGood)}>{accepted ? 'Offer accepted' : 'Offer declined'}{m.content && !/^Offer (accepted|rejected)$/.test(m.content) ? ` · “${m.content}”` : ''}</div>;
   }
 
   // Unknown types still say something rather than vanish.
