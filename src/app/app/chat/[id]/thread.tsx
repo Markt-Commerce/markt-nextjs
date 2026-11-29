@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import type { ChatMessage, ChatMessageList, ReactionSummary, RoomDiscount } from '@/lib/types/chat';
+import { isSameWatDay, watDate, watTime } from '@/lib/types/feed';
 import { Avatar } from '@/components/feed/Avatar';
 import { markReadAction, reactAction, respondDiscountAction, respondOfferAction, sendMessageAction } from './actions';
 import { AttachMenu, type DiscountTarget } from './attach-menu';
@@ -23,11 +24,9 @@ function toDate(iso: string) {
   return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
 }
 
-/** Today: a bare clock time; older: date + time (mobile formatTime). */
+/** Today: a bare clock time; older: date + time — in WAT, as mobile's formatTime. */
 function timeLabel(iso: string) {
-  const d = toDate(iso);
-  const t = d.toLocaleTimeString('en-NG', { hour: 'numeric', minute: '2-digit' });
-  return d.toDateString() === new Date().toDateString() ? t : `${d.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}, ${t}`;
+  return isSameWatDay(iso) ? watTime(iso) : `${watDate(iso)}, ${watTime(iso)}`;
 }
 
 /** Cards (product, discount, offer, media) never merge into a bubble run. */
@@ -221,7 +220,7 @@ export function Thread({
                   onRespondOffer={respondOffer}
                   offerBusy={busyOffer === m.offer?.id}
                 />
-                {!continuesNext && <span className={styles.time}>{m.id < 0 ? 'Sending…' : timeLabel(m.created_at)}</span>}
+                {!continuesNext && <span className={styles.time} suppressHydrationWarning>{m.id < 0 ? 'Sending…' : timeLabel(m.created_at)}</span>}
                 <ReactionBar
                   message={m}
                   mine={mine}

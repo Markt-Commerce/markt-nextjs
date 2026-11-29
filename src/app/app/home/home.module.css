@@ -25,7 +25,7 @@
 /* --- Sticky tab header --- */
 .stickyHead {
   position: sticky;
-  top: 3.45rem; /* under the mobile top bar */
+  top: var(--mobile-bar-h); /* exactly under the phone top bar */
   z-index: 30;
   display: flex;
   align-items: stretch;
@@ -441,3 +441,13 @@
 .joinBlock:hover:not(:disabled) { background: var(--brand-hover); }
 .joinOn, .joinOn:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text-muted); opacity: 1; }
 .joinPill:disabled, .joinBlock:disabled { opacity: 0.6; cursor: default; }
+
+@media (max-width: 640px) {
+  .composer { padding: 0.75rem 0.75rem 0.5rem; }
+  .composerInput { font-size: 1rem; min-height: 2.25rem; }
+  .tab { min-width: 0; padding: 0 0.875rem; font-size: 0.9rem; }
+  .tabText { height: 3rem; }
+  .pageHead h1 { font-size: 1.15rem; }
+  .backHead h1 { font-size: 1.05rem; }
+  .nicheBannerText h1 { font-size: 1.15rem; }
+}

@@ -1,5 +1,5 @@
 /* Mobile components/chat.tsx ChatScreen */
-.shell { display: flex; flex-direction: column; height: calc(100vh - 3.45rem - 4.5rem); }
+.shell { display: flex; flex-direction: column; height: calc(100dvh - var(--mobile-bar-h) - var(--bottom-nav-h) - env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) {
   .shell { height: 100vh; }
 }

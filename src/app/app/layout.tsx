@@ -61,7 +61,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <BrandLogo variant="horizontal" className={styles.mobileLogoMark} />
         </Link>
         <div className={styles.mobileActions}>
-          {features.enabled && <ModeSwitch mode={mode} />}
+          {features.enabled && (
+            <span className={styles.mobileMode}>
+              <ModeSwitch mode={mode} />
+            </span>
+          )}
           <Link href="/app/marketplace/search" className={styles.iconButton} aria-label="Search">
             <Search size={20} />
           </Link>
@@ -75,7 +79,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <Bell size={20} />
             {counts.notifications > 0 && <span className={styles.badge}>{counts.notifications}</span>}
           </Link>
-          <UserMenu variant="compact" displayName={user.username} username={user.username} role={user.current_role} avatarUrl={user.profile_picture_url} />
+          <UserMenu
+            variant="compact"
+            displayName={user.username}
+            username={user.username}
+            role={user.current_role}
+            avatarUrl={user.profile_picture_url}
+            businessMode={features.enabled ? mode : undefined}
+          />
         </div>
       </header>
 

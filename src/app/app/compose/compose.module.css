@@ -247,4 +247,5 @@
 
 @media (max-width: 640px) {
   .tools { margin-left: -0.4rem; }
+  .input { font-size: 1.0625rem; min-height: 5rem; }
 }

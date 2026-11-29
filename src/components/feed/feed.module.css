@@ -518,3 +518,11 @@ a.cardAvatar:hover { opacity: 0.88; }
 
 .actionBarSpread { justify-content: space-between; margin-right: -0.5rem; }
 .actionBarSpread .action { min-width: 0; }
+
+@media (max-width: 640px) {
+  .detailCaption { font-size: 1rem; }
+  .caption { font-size: 0.9375rem; }
+  .cardHead { font-size: 0.9rem; }
+  .productTitle { font-size: 0.9375rem; }
+  .dialogBody h2 { font-size: 1.15rem; }
+}

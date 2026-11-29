@@ -149,6 +149,30 @@ export function compactAge(value: string, now = Date.now()): string {
   return `${Math.floor(s / 604800)}w`;
 }
 
+/**
+ * Dates are shown in West Africa Time with a fixed locale — the app does the
+ * same (watTime/watDate). Formatting in "the user's locale" rendered one
+ * string on the server and another in the browser (en-US vs en-GB), which
+ * broke hydration.
+ */
+const WAT = 'Africa/Lagos';
+function parseApiDate(value: string): Date {
+  return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`);
+}
+export function watDateTime(value: string): string {
+  return parseApiDate(value).toLocaleString('en-NG', { timeZone: WAT, day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+export function watTime(value: string): string {
+  return parseApiDate(value).toLocaleTimeString('en-NG', { timeZone: WAT, hour: 'numeric', minute: '2-digit' });
+}
+export function watDate(value: string): string {
+  return parseApiDate(value).toLocaleDateString('en-NG', { timeZone: WAT, day: 'numeric', month: 'short' });
+}
+export function isSameWatDay(value: string, other: Date = new Date()): boolean {
+  const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: WAT });
+  return day(parseApiDate(value)) === day(other);
+}
+
 /** 1234 → "1.2K", like the X action bar. */
 export function compactCount(n: number | undefined | null): string {
   if (!n) return '';

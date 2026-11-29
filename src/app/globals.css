@@ -220,6 +220,11 @@
   --transition-normal: 250ms ease;
 
   --header-height: 68px;
+  /* Phone chrome (below 1024px). Sticky headers sit exactly under the top
+     bar, and full-height screens subtract both bars, so these are the one
+     source of truth for their sizes. */
+  --mobile-bar-h: 3.25rem;
+  --bottom-nav-h: 3.75rem;
   --sidebar-width: 260px;
 
   --z-dropdown: 1000;
@@ -260,6 +265,11 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; }
+
+/* Nothing may widen the page past the screen on a phone — an overflowing row
+   made the layout viewport wider than the device and left a strip of empty
+   space beside the feed. */
+html, body { overflow-x: clip; }
 
 body {
   font-family: var(--font-family);

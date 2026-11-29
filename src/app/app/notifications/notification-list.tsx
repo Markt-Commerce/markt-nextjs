@@ -104,7 +104,7 @@ export function NotificationList({ notifications }: { notifications: Notificatio
                       {unread && <span className={styles.dot} aria-label="Unread" />}
                     </span>
                     {n.title && <span className={styles.message}>{n.message}</span>}
-                    <span className={styles.time}>{compactAge(n.created_at)}</span>
+                    <span className={styles.time} suppressHydrationWarning>{compactAge(n.created_at)}</span>
                   </span>
                 </button>
               </li>

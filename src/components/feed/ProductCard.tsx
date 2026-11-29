@@ -86,7 +86,7 @@ export function ProductCard({ product, viewerId, viewerIsBuyer, onHide, onBlockA
             {sellerUser?.username && <span className={styles.cardHandle}>@{sellerUser.username}</span>}
           </Link>
           <span className={styles.dot}>·</span>
-          <Link href={href} className={styles.cardTime}>
+          <Link href={href} className={styles.cardTime} suppressHydrationWarning>
             {compactAge(product.created_at)}
           </Link>
           {product.seller?.is_followed && <span className={styles.followingTag}>Following</span>}

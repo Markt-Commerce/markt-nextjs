@@ -3,7 +3,7 @@
 /* ScreenHeader: px-6 py-4, centred text-lg bold title, hairline below */
 .screenHeader {
   position: sticky;
-  top: 3.45rem;
+  top: var(--mobile-bar-h);
   z-index: 30;
   display: flex;
   align-items: center;

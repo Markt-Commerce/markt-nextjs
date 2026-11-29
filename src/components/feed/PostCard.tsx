@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Bookmark, Check, ChevronRight, Eye, Heart, MessageCircle, Send } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { compactAge, compactCount, type FeedPost } from '@/lib/types/feed';
+import { compactAge, compactCount, watDateTime, type FeedPost } from '@/lib/types/feed';
 import { formatNaira } from '@/lib/types/business';
 import { likePostAction, setSavedAction } from '@/app/app/home/actions';
 import { Avatar } from './Avatar';
@@ -95,7 +95,8 @@ export function PostCard({ post, viewerId, onHide, onBlockAuthor }: Props) {
             </>
           )}
           <span className={styles.dot}>·</span>
-          <Link href={href} className={styles.cardTime} title={new Date(post.created_at).toLocaleString()}>
+          {/* "3h" depends on the clock, so server and browser can disagree by a minute. */}
+          <Link href={href} className={styles.cardTime} title={watDateTime(post.created_at)} suppressHydrationWarning>
             {compactAge(post.created_at)}
           </Link>
           <ContentMenu

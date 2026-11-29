@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { LogOut, Moon, MoreHorizontal, Settings, Sun, UserCircle } from 'lucide-react';
+import { ArrowRightLeft, LogOut, Moon, MoreHorizontal, Settings, Sun, UserCircle } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import type { AppMode } from '@/lib/business-mode';
+import { switchModeAction } from './business/actions';
+import { effectiveMode } from './mode-switch';
 import { logoutAction } from '@/app/auth/actions';
 import { cn } from '@/lib/cn';
 import { getThemeServerSnapshot, getThemeSnapshot, subscribeTheme, toggleTheme } from '@/lib/theme-storage';
@@ -16,9 +20,13 @@ interface Props {
   avatarUrl?: string;
   /** `rail`: X-style account card at the foot of the rail. `compact`: avatar only (mobile top bar). */
   variant?: 'rail' | 'compact';
+  /** Business mode is on: offer the Markt/Business switch here (it doesn't fit the phone bar). */
+  businessMode?: AppMode;
 }
 
-export function UserMenu({ displayName, username, role, avatarUrl, variant = 'rail' }: Props) {
+export function UserMenu({ displayName, username, role, avatarUrl, variant = 'rail', businessMode }: Props) {
+  const pathname = usePathname();
+  const currentMode = businessMode ? effectiveMode(businessMode, pathname) : null;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot);
@@ -72,6 +80,13 @@ export function UserMenu({ displayName, username, role, avatarUrl, variant = 'ra
           <Link href="/app/settings" role="menuitem" className={styles.popoverItem} onClick={() => setOpen(false)}>
             <Settings size={18} /> Settings
           </Link>
+          {currentMode && (
+            <form action={switchModeAction.bind(null, currentMode === 'business' ? 'consumer' : 'business')} className={styles.popoverModeForm}>
+              <button type="submit" role="menuitem" className={styles.popoverItem}>
+                <ArrowRightLeft size={18} /> Switch to {currentMode === 'business' ? 'Markt' : 'Business'}
+              </button>
+            </form>
+          )}
           <button type="button" role="menuitem" className={styles.popoverItem} onClick={toggleTheme}>
             {isDark ? <Sun size={18} /> : <Moon size={18} />} {isDark ? 'Light mode' : 'Dark mode'}
           </button>
