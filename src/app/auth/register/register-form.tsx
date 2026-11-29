@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -30,7 +31,7 @@ type Setter = <K extends keyof FormData>(key: K, value: FormData[K]) => void;
 const STEP_NAMES: Record<Exclude<Step, 'done'>, string> = { 1: 'Account', 2: 'Secure it', 3: 'Verify' };
 
 /** `returnUrl` is already validated by the page (see lib/return-url). */
-export function RegisterForm({ returnUrl = '/app/dashboard' }: { returnUrl?: string }) {
+export function RegisterForm({ returnUrl = '/app/home' }: { returnUrl?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [form, setForm] = useState<FormData>({
@@ -116,8 +117,7 @@ export function RegisterForm({ returnUrl = '/app/dashboard' }: { returnUrl?: str
 
       <div className={styles.formSide}>
       <div className={styles.card}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/markt-text-logo.png" alt="Markt" className={styles.logo} />
+        <BrandLogo variant="horizontal" className={styles.logo} />
 
         <Progress step={step} />
 

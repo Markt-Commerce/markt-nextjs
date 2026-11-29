@@ -1,108 +1,104 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Markt design tokens
+   Markt design tokens — the SAME values as the mobile app
+   (markt_mobile/theme/tokens.ts). Neutral zinc surfaces, one ember
+   accent. Change them there and here together.
 
-   Semantic names only — components should never hardcode a hex.
-   Every token below has a light and a dark value, so anything
-   built on them supports both modes for free.
-
-   The palette is deliberately WARM (clay/ember), not the cold
-   blue-grey most web apps default to. That warmth is the brand.
+   Dark values live in TWO places — the system-preference default and
+   the explicit toggle. Keep them in sync.
    ============================================================ */
 
 :root {
   color-scheme: light;
+  --brand: #E94C2A;                 /* primaryFill */
+  --brand-hover: #D23F1F;
+  --brand-contrast: #FFFFFF;        /* textOnPrimary */
+  --brand-text: #B8371B;            /* primaryText — #E94C2A as text is 3.8:1 */
+  --brand-soft: rgba(233, 76, 42, 0.10);   /* primaryMuted */
+  --brand-soft-border: rgba(233, 76, 42, 0.28);
+  --brand-soft-text: #B8371B;
 
-  /* --- Brand --- */
-  --brand: #E94C2A;
-  --brand-hover: #D63E1F;
-  --brand-contrast: #FFFFFF;      /* text/icons sitting ON brand fill */
-  --brand-text: #C43D1C;          /* brand-coloured TEXT on page bg */
-  --brand-soft: #FCECE9;          /* tinted brand background */
-  --brand-soft-border: #F4C9BF;
-  --brand-soft-text: #A83417;
+  --bg: #FFFFFF;                    /* surfacePage */
+  --surface: #FFFFFF;               /* surfaceRaised */
+  --surface-overlay: #FFFFFF;       /* sheets, menus, dialogs */
+  --surface-2: #F4F4F5;             /* inputs, chips (surfaceSunken) */
+  --surface-hover: #F4F4F5;
+  --surface-sunken: #F4F4F5;
+  --media: #F4F4F5;
+  --skeleton: #EDEDEF;
+  --scrim: rgba(0, 0, 0, 0.45);
 
-  /* --- Surfaces --- */
-  --bg: #F4F1F0;                  /* page ground */
-  --surface: #FFFFFF;             /* cards, panels, header */
-  --surface-2: #FAF8F7;           /* nested/secondary surfaces, inputs */
-  --surface-hover: #F4F1F0;
-  --surface-sunken: #EFEAE8;      /* wells, image placeholders */
+  --text: #09090B;                  /* textPrimary */
+  --text-muted: #52525B;            /* textSecondary */
+  --text-subtle: #6B6B75;           /* textMuted */
+  --text-inverse: #FFFFFF;
 
-  /* --- Text --- */
-  --text: #181211;
-  --text-muted: #6E625E;
-  --text-subtle: #957F78;
-  --text-inverse: #F4F1F0;
+  --border: rgba(9, 9, 11, 0.08);
+  --border-strong: rgba(9, 9, 11, 0.16);
 
-  /* --- Lines --- */
-  --border: #E5DDDC;
-  --border-strong: #D3C7C3;
+  --success: #0F6B16;  --success-soft: rgba(23, 139, 31, 0.10);  --success-text: #0F6B16;  --success-border: rgba(23, 139, 31, 0.28);
+  --warning: #A15C00;  --warning-soft: rgba(161, 92, 0, 0.10);   --warning-text: #8A4F00;  --warning-border: rgba(161, 92, 0, 0.28);
+  --danger:  #BA1A1A;  --danger-soft:  rgba(186, 26, 26, 0.10);  --danger-text:  #B01717;  --danger-border:  rgba(186, 26, 26, 0.28);
+  --info:    #2563EB;  --info-soft:    rgba(37, 99, 235, 0.10);  --info-text:    #1D4ED8;  --info-border:    rgba(37, 99, 235, 0.28);
+  --star: #A15C00;                  /* ratings use warningText, as on mobile */
 
-  /* --- Status --- */
-  --success: #047857;  --success-soft: #E7F6EF;  --success-text: #046A4E;  --success-border: #BFE5D4;
-  --warning: #B45309;  --warning-soft: #FDF2DC;  --warning-text: #92400E;  --warning-border: #F0DCAE;
-  --danger:  #DC2626;  --danger-soft:  #FDECEC;  --danger-text:  #B91C1C;  --danger-border:  #F5C9C9;
-  --info:    #2563EB;  --info-soft:    #E8EFFD;  --info-text:    #1D4ED8;  --info-border:    #C7D9FA;
+  /* Bento tiles (dashboard) — kept, but on the neutral ground */
+  --tile-mint:   #E7F4EA;
+  --tile-butter: #FBF1D3;
+  --tile-clay:   #FBE9E4;
+  --tile-sky:    #E6EEF7;
+  --tile-lilac:  #EEEAF6;
+  --tile-blush:  #FAE8EC;
+  --tile-ink:    #09090B;
 
-  /* --- Editorial tiles (the bento colour set) --- */
-  --tile-mint:   #D9EDDD;
-  --tile-butter: #FBE7A6;
-  --tile-clay:   #F3DACC;
-  --tile-sky:    #DAE7F1;
-  --tile-lilac:  #E4DDF1;
-  --tile-blush:  #F8DCE1;
-  --tile-ink:    #181211;         /* text on any tile colour */
-
-  /* --- Elevation (warm-tinted, soft) --- */
-  --shadow-sm: 0 1px 2px rgba(24, 18, 17, 0.05);
-  --shadow-md: 0 2px 8px rgba(24, 18, 17, 0.07);
-  --shadow-lg: 0 12px 28px rgba(24, 18, 17, 0.10);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.10);
 }
 
-/*
-  Dark values live in TWO places — the system-preference default and the
-  explicit toggle. They must stay in sync; edit both together.
-*/
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-
-    --brand: #F05A38;
-    --brand-hover: #FF6E4F;
+    --brand: #C93E1F;               /* primaryFill (white on it is 5.0:1) */
+    --brand-hover: #D9492A;
     --brand-contrast: #FFFFFF;
-    --brand-text: #FF8A6B;
-    --brand-soft: #331B14;
-    --brand-soft-border: #4A2419;
-    --brand-soft-text: #FFA98F;
+    --brand-text: #F4805F;          /* primary / primaryText */
+    --brand-soft: rgba(244, 128, 95, 0.16);
+    --brand-soft-border: rgba(244, 128, 95, 0.32);
+    --brand-soft-text: #F4805F;
 
-    --bg: #0F0D0C;
-    --surface: #191514;
-    --surface-2: #221D1B;
-    --surface-hover: #2A2422;
-    --surface-sunken: #131110;
+    --bg: #0E0F11;
+    --surface: #0E0F11;
+    --surface-overlay: #212428;
+    --surface-2: #16181B;
+    --surface-hover: #16181B;
+    --surface-sunken: #16181B;
+    --media: #0E0F11;
+    --skeleton: #212428;
+    --scrim: rgba(0, 0, 0, 0.6);
 
-    --text: #F4F1F0;
-    --text-muted: #B3A6A1;
-    --text-subtle: #8A7B76;
-    --text-inverse: #181211;
+    --text: #EDEEF0;
+    --text-muted: #A8ADB4;
+    --text-subtle: #8B9198;
+    --text-inverse: #0E0F11;
 
-    --border: #302A28;
-    --border-strong: #443B38;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.18);
 
-    --success: #10B981;  --success-soft: #11251E;  --success-text: #4ADE9B;  --success-border: #1D4034;
-    --warning: #F59E0B;  --warning-soft: #2A2110;  --warning-text: #FBBF24;  --warning-border: #40331A;
-    --danger:  #EF4444;  --danger-soft:  #2E1717;  --danger-text:  #FCA5A5;  --danger-border:  #4A2323;
-    --info:    #3B82F6;  --info-soft:    #14203A;  --info-text:    #93B8FC;  --info-border:    #1E3357;
+    --success: #4ADE80;  --success-soft: rgba(74, 222, 128, 0.16);  --success-text: #4ADE80;  --success-border: rgba(74, 222, 128, 0.32);
+    --warning: #FBBF24;  --warning-soft: rgba(251, 191, 36, 0.16);  --warning-text: #FBBF24;  --warning-border: rgba(251, 191, 36, 0.32);
+    --danger:  #FF6B6B;  --danger-soft:  rgba(255, 107, 107, 0.16); --danger-text:  #FF6B6B;  --danger-border:  rgba(255, 107, 107, 0.32);
+    --info:    #60A5FA;  --info-soft:    rgba(96, 165, 250, 0.16);  --info-text:    #93C5FD;  --info-border:    rgba(96, 165, 250, 0.32);
+    --star: #FBBF24;
 
-    --tile-mint:   #17301F;
-    --tile-butter: #322A11;
-    --tile-clay:   #33241B;
-    --tile-sky:    #15242F;
-    --tile-lilac:  #241D33;
-    --tile-blush:  #331C22;
-    --tile-ink:    #F4F1F0;
+    --tile-mint:   #13251A;
+    --tile-butter: #2A2412;
+    --tile-clay:   #2B1A15;
+    --tile-sky:    #142030;
+    --tile-lilac:  #1F1A2C;
+    --tile-blush:  #2A171C;
+    --tile-ink:    #EDEEF0;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -112,41 +108,45 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-
-  --brand: #F05A38;
-  --brand-hover: #FF6E4F;
+  --brand: #C93E1F;               /* primaryFill (white on it is 5.0:1) */
+  --brand-hover: #D9492A;
   --brand-contrast: #FFFFFF;
-  --brand-text: #FF8A6B;
-  --brand-soft: #331B14;
-  --brand-soft-border: #4A2419;
-  --brand-soft-text: #FFA98F;
+  --brand-text: #F4805F;          /* primary / primaryText */
+  --brand-soft: rgba(244, 128, 95, 0.16);
+  --brand-soft-border: rgba(244, 128, 95, 0.32);
+  --brand-soft-text: #F4805F;
 
-  --bg: #0F0D0C;
-  --surface: #191514;
-  --surface-2: #221D1B;
-  --surface-hover: #2A2422;
-  --surface-sunken: #131110;
+  --bg: #0E0F11;
+  --surface: #0E0F11;
+  --surface-overlay: #212428;
+  --surface-2: #16181B;
+  --surface-hover: #16181B;
+  --surface-sunken: #16181B;
+  --media: #0E0F11;
+  --skeleton: #212428;
+  --scrim: rgba(0, 0, 0, 0.6);
 
-  --text: #F4F1F0;
-  --text-muted: #B3A6A1;
-  --text-subtle: #8A7B76;
-  --text-inverse: #181211;
+  --text: #EDEEF0;
+  --text-muted: #A8ADB4;
+  --text-subtle: #8B9198;
+  --text-inverse: #0E0F11;
 
-  --border: #302A28;
-  --border-strong: #443B38;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
 
-  --success: #10B981;  --success-soft: #11251E;  --success-text: #4ADE9B;  --success-border: #1D4034;
-  --warning: #F59E0B;  --warning-soft: #2A2110;  --warning-text: #FBBF24;  --warning-border: #40331A;
-  --danger:  #EF4444;  --danger-soft:  #2E1717;  --danger-text:  #FCA5A5;  --danger-border:  #4A2323;
-  --info:    #3B82F6;  --info-soft:    #14203A;  --info-text:    #93B8FC;  --info-border:    #1E3357;
+  --success: #4ADE80;  --success-soft: rgba(74, 222, 128, 0.16);  --success-text: #4ADE80;  --success-border: rgba(74, 222, 128, 0.32);
+  --warning: #FBBF24;  --warning-soft: rgba(251, 191, 36, 0.16);  --warning-text: #FBBF24;  --warning-border: rgba(251, 191, 36, 0.32);
+  --danger:  #FF6B6B;  --danger-soft:  rgba(255, 107, 107, 0.16); --danger-text:  #FF6B6B;  --danger-border:  rgba(255, 107, 107, 0.32);
+  --info:    #60A5FA;  --info-soft:    rgba(96, 165, 250, 0.16);  --info-text:    #93C5FD;  --info-border:    rgba(96, 165, 250, 0.32);
+  --star: #FBBF24;
 
-  --tile-mint:   #17301F;
-  --tile-butter: #322A11;
-  --tile-clay:   #33241B;
-  --tile-sky:    #15242F;
-  --tile-lilac:  #241D33;
-  --tile-blush:  #331C22;
-  --tile-ink:    #F4F1F0;
+  --tile-mint:   #13251A;
+  --tile-butter: #2A2412;
+  --tile-clay:   #2B1A15;
+  --tile-sky:    #142030;
+  --tile-lilac:  #1F1A2C;
+  --tile-blush:  #2A171C;
+  --tile-ink:    #EDEEF0;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -183,7 +183,7 @@
   --bg-primary: var(--surface);
   --bg-secondary: var(--bg);
   --bg-card: var(--surface);
-  --bg-overlay: rgba(24, 18, 17, 0.5);
+  --bg-overlay: var(--scrim);
   --text-primary: var(--text);
   --text-secondary: var(--text-muted);
   --text-tertiary: var(--text-subtle);
@@ -195,16 +195,18 @@
    Non-colour tokens
    ============================================================ */
 :root {
-  --font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  /* Display face for headings — matches marktcommerce.com (Plus Jakarta Sans). */
-  --font-display: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-family);
+  /* The mobile app ships no custom font — it renders in the platform face
+     (SF Pro on iOS, Roboto on Android). The web does the same. */
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
+  /* Mobile tailwind radii: sm 6, DEFAULT 8, md 10, lg 12, xl 16, 2xl 20 */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
-  --radius-3xl: 32px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
   --radius-full: 9999px;
 
   --spacing-xs: 0.25rem;
@@ -268,10 +270,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Headings use the display face; letter-spacing tightened like the marketing site. */
+/* Mobile headings: bold, tracking-tight. */
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 *:focus-visible {
