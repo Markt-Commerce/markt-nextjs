@@ -39,7 +39,7 @@ export default async function MyPostsPage({ searchParams }: { searchParams: Prom
           <h1 className={styles.title}>My Posts</h1>
           <p className={styles.subtitle}>Manage everything you&apos;ve shared with the community.</p>
         </div>
-        <Link href="/app/community/social-feed" className={styles.newBtn}>
+        <Link href="/app/home?compose=1" className={styles.newBtn}>
           <PenSquare size={15} /> New post
         </Link>
       </div>

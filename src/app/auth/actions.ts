@@ -83,7 +83,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   }
 
   await relaySetCookies(res);
-  redirect('/app/dashboard');
+  redirect('/app/home');
 }
 
 export async function checkUsernameAction(username: string): Promise<{ available: boolean; message?: string }> {
@@ -153,7 +153,7 @@ export async function resendVerificationAction(email: string): Promise<{ ok: boo
 export async function mockLoginAction(formData: FormData): Promise<void> {
   const role = formData.get('role') === 'seller' ? 'seller' : 'buyer';
   await setMockSession(role);
-  redirect('/app/dashboard');
+  redirect('/app/home');
 }
 
 export async function logoutAction(): Promise<void> {

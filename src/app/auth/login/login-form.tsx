@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useActionState, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, MapPin } from 'lucide-react';
@@ -74,8 +75,7 @@ export function LoginForm({ returnUrl }: { returnUrl?: string }) {
         <section className={styles.formPane}>
           <div className={styles.formInner}>
           <div className={styles.brandRow}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/markt-text-logo.png" alt="Markt" className={styles.logo} />
+            <BrandLogo variant="horizontal" className={styles.logo} />
           </div>
 
           <h1 className={styles.heading}>Welcome back</h1>

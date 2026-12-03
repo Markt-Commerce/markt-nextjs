@@ -84,7 +84,7 @@ function specifications(formData: FormData): Record<string, string> | null {
 export async function switchModeAction(mode: AppMode): Promise<void> {
   await setAppMode(mode);
   revalidatePath('/app', 'layout');
-  redirect(mode === 'business' ? '/app/business' : '/app/dashboard');
+  redirect(mode === 'business' ? '/app/business' : '/app/home');
 }
 
 /**
@@ -165,7 +165,7 @@ export async function disableBusinessAction(): Promise<void> {
   }
   await setAppMode('consumer');
   revalidatePath('/app', 'layout');
-  redirect('/app/dashboard');
+  redirect('/app/home');
 }
 
 // --- Listings --------------------------------------------------------------

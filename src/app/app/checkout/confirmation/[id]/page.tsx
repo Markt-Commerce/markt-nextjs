@@ -4,6 +4,7 @@ import { getForwardedCookie } from '@/lib/api/session';
 import { getOrder } from '@/lib/api/orders';
 import { PayNowButton } from './pay-now-button';
 import styles from './page.module.css';
+import { formatNaira } from '@/lib/types/business';
 
 export default async function OrderConfirmationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,7 +32,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
       <div className={styles.iconWrap}>{needsPayment ? <Clock size={32} /> : <CheckCircle2 size={32} />}</div>
       <h1 className={styles.title}>{needsPayment ? 'Order placed — payment needed' : 'Order placed!'}</h1>
       <p className={styles.orderId}>
-        Order <strong>#{order.order_number ?? order.id}</strong> — total ${order.total.toFixed(2)}.
+        Order <strong>#{order.order_number ?? order.id}</strong> — total {formatNaira(order.total)}.
       </p>
 
       {needsPayment && <PayNowButton orderId={order.id} />}

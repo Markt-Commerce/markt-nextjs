@@ -1,84 +1,80 @@
-import Link from 'next/link';
-import { Plus, MessageSquare, Eye } from 'lucide-react';
-import { getForwardedCookie } from '@/lib/api/session';
-import { listRequests } from '@/lib/api/requests';
+import { FileText } from 'lucide-react';
+import { getForwardedCookie, requireSession } from '@/lib/api/session';
+import { listMyRequests, listRequests } from '@/lib/api/requests';
 import { safeFetch } from '@/lib/api/safe';
 import type { BuyerRequest } from '@/lib/types/request';
-import { cn } from '@/lib/cn';
-import styles from './page.module.css';
+import { RequestCard } from '@/components/feed/RequestCard';
+import { EmptyState, FilterChip, PageTitle, SearchField } from '@/components/m';
+import { Screen } from '@/components/m/Screen';
+import { NewRequestButton } from './new-request-button';
+import styles from './requests.module.css';
 
-const STATUS_CLASS: Record<string, string> = {
-  OPEN: 'statusOpen',
-  FULFILLED: 'statusFulfilled',
-  CLOSED: 'statusClosed',
-  EXPIRED: 'statusExpired',
-};
+type Filter = 'open' | 'all' | 'closed';
 
-function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const day = 86_400_000;
-  if (diff < day) return 'today';
-  if (diff < 2 * day) return 'yesterday';
-  return `${Math.floor(diff / day)} days ago`;
+function isOpen(r: BuyerRequest) {
+  const expired = r.expires_at ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(r.expires_at) ? r.expires_at : `${r.expires_at}Z`).getTime() < Date.now() : false;
+  return r.status === 'OPEN' && !expired;
 }
 
-export function RequestCard({ request }: { request: BuyerRequest }) {
-  const replies = request.offers.length;
-  return (
-    <Link href={`/app/requests/${request.id}`} className={styles.card}>
-      <span className={cn(styles.statusBadge, styles[STATUS_CLASS[request.status]])}>{request.status.toLowerCase()}</span>
-
-      <div className={styles.asker}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={request.user?.profile_picture_url || '/Logo.png'} alt="" className={styles.askerAvatar} />
-        <span className={styles.askerText}>
-          <strong>{request.user?.username ?? 'A buyer'}</strong> is looking for · {timeAgo(request.created_at)}
-        </span>
-      </div>
-
-      <h2 className={styles.cardTitle}>{request.title}</h2>
-      <p className={styles.cardDesc}>{request.description}</p>
-
-      <div className={styles.cardFooter}>
-        {!!request.budget && <span className={styles.budgetChip}>Budget ${request.budget.toFixed(2)}</span>}
-        <span className={cn(styles.repliesChip, replies > 0 ? styles.repliesActive : styles.repliesNone)}>
-          <MessageSquare size={13} />
-          {replies === 0 ? 'No offers yet' : `${replies} offer${replies === 1 ? '' : 's'}`}
-        </span>
-        <span className={styles.metaDot}>
-          <Eye size={13} /> {request.views}
-        </span>
-      </div>
-    </Link>
-  );
-}
-
-export default async function RequestsPage() {
+/** Mobile app/(tabs)/requests.tsx — buyers see theirs, sellers see buyers'. */
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string }> }) {
+  const user = await requireSession();
+  const sp = await searchParams;
+  const filter: Filter = sp.filter === 'all' || sp.filter === 'closed' ? sp.filter : 'open';
+  const q = sp.q?.trim().toLowerCase() ?? '';
+  const isBuyer = user.current_role === 'buyer';
   const cookie = await getForwardedCookie();
-  const data = await safeFetch(() => listRequests({ status: 'OPEN' }, cookie), {
-    items: [],
-    pagination: { page: 1, per_page: 20, total_items: 0, total_pages: 0 },
+  const empty = { items: [] as BuyerRequest[], pagination: { page: 1, per_page: 50, total_items: 0, total_pages: 0 } };
+  const data = await safeFetch(() => (isBuyer ? listMyRequests(cookie) : listRequests({ isBusiness: false, perPage: 50 }, cookie)), empty);
+
+  // Same local filtering as mobile: the list is loaded in full.
+  const items = data.items.filter((r) => {
+    if (filter === 'open' && !isOpen(r)) return false;
+    if (filter === 'closed' && isOpen(r)) return false;
+    if (q && !`${r.title} ${r.description}`.toLowerCase().includes(q)) return false;
+    return true;
   });
+  const href = (f: Filter) => `/app/requests?${new URLSearchParams({ ...(f !== 'open' ? { filter: f } : {}), ...(q ? { q } : {}) })}`;
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headRow}>
-        <h1 className={styles.title}>Buy requests</h1>
-        <Link href="/app/requests/create" className={styles.newBtn}>
-          <Plus size={15} /> Post a request
-        </Link>
+    <Screen label="Requests">
+      <PageTitle
+        title={isBuyer ? 'My requests' : 'Buyer requests'}
+        subtitle={isBuyer ? 'Tell sellers what you need. The ones who have it will message you.' : 'Open requests from buyers looking for what you sell.'}
+        action={isBuyer ? <NewRequestButton /> : undefined}
+      />
+      <div className={styles.controls}>
+        <SearchField placeholder="Search requests" defaultValue={sp.q} hidden={{ filter: filter !== 'open' ? filter : undefined }} />
+        <div className={styles.filters} role="tablist" aria-label="Request status">
+          {(['open', 'all', 'closed'] as const).map((f) => (
+            <FilterChip key={f} href={href(f)} active={filter === f} tone="neutral">
+              {f.charAt(0).toUpperCase() + f.slice(1)}
+            </FilterChip>
+          ))}
+        </div>
       </div>
-      <p className={styles.subtitle}>People asking for things. Have it? Send them an offer.</p>
 
-      {data.items.length === 0 ? (
-        <div className={styles.emptyState}>No open requests right now. Check back soon.</div>
+      {items.length === 0 ? (
+        <EmptyState
+          icon={FileText}
+          title={q ? 'Nothing matches that' : isBuyer ? 'No requests yet' : filter === 'open' ? 'No open requests' : 'No requests'}
+          body={
+            q
+              ? 'Try a different word.'
+              : isBuyer
+                ? 'Post what you’re looking for and sellers who have it will reach out.'
+                : 'When buyers ask for something, it shows up here.'
+          }
+          action={isBuyer && !q ? <NewRequestButton label="Create a request" /> : undefined}
+        />
       ) : (
         <div className={styles.list}>
-          {data.items.map((request) => (
-            <RequestCard key={request.id} request={request} />
+          {items.map((r) => (
+            <RequestCard key={r.id} request={r} viewerId={user.id} canMessage={!isBuyer} />
           ))}
         </div>
       )}
-    </div>
+    </Screen>
   );
 }
+

@@ -107,7 +107,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
 
           {/* When the area tile is gone, the feed tile widens so the row
               stays balanced rather than leaving a gap. */}
-          <Link href="/app/community/social-feed" className={`${styles.tile} ${styles.tileMint} ${showAreaTile ? '' : styles.spanWide}`}>
+          <Link href="/app/home" className={`${styles.tile} ${styles.tileMint} ${showAreaTile ? '' : styles.spanWide}`}>
             <div>
               <p className={styles.tileEyebrow}>Community</p>
               <h2 className={styles.tileTitle}>Shop the feed</h2>

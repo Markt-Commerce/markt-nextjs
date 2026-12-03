@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { checkoutAction, type CheckoutActionState } from '../cart/actions';
 import type { Cart } from '@/lib/types/cart';
 import styles from './page.module.css';
+import { formatNaira } from '@/lib/types/business';
 
 const initialState: CheckoutActionState = {};
 
@@ -60,23 +61,23 @@ export function CheckoutForm({ cart, subtotal, discount }: { cart: Cart; subtota
               <span>
                 {item.product.name} × {item.quantity}
               </span>
-              <span>${(item.product_price * item.quantity).toFixed(2)}</span>
+              <span>{formatNaira((item.product_price * item.quantity))}</span>
             </div>
           ))}
           <div className={styles.summaryItem}>
             <span>Subtotal</span>
-            <span>${subtotal.toFixed(2)}</span>
+            <span>{formatNaira(subtotal)}</span>
           </div>
           {discount > 0 && (
             <div className={styles.summaryItem}>
               <span>Discount</span>
-              <span>-${discount.toFixed(2)}</span>
+              <span>-{formatNaira(discount)}</span>
             </div>
           )}
           <div className={styles.tearLine} />
           <div className={styles.summaryTotal}>
             <span>Total</span>
-            <span>${(subtotal - discount).toFixed(2)}</span>
+            <span>{formatNaira((subtotal - discount))}</span>
           </div>
 
           {state.error && <p className={styles.errorText}>{state.error}</p>}

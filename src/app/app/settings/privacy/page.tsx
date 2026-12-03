@@ -1,6 +1,8 @@
 import { getForwardedCookie } from '@/lib/api/session';
 import { getUserSettings } from '@/lib/api/settings';
 import { safeFetch } from '@/lib/api/safe';
+import { ScreenHeader } from '@/components/m';
+import { Screen } from '@/components/m/Screen';
 import { PrivacyForm, type PrivacySettings } from './privacy-form';
 
 const DEFAULTS: PrivacySettings = {
@@ -22,5 +24,10 @@ export default async function PrivacySettingsPage() {
   const cookie = await getForwardedCookie();
   const stored = await safeFetch(() => getUserSettings(cookie), {});
 
-  return <PrivacyForm initial={{ ...DEFAULTS, ...stored }} />;
+  return (
+    <Screen label="Privacy">
+      <ScreenHeader title="Privacy" back="/app/settings" />
+      <PrivacyForm initial={{ ...DEFAULTS, ...stored }} />
+    </Screen>
+  );
 }

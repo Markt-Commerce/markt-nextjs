@@ -1,0 +1,5 @@
+/* Mobile requests tab: px-4 pb-3 search, chips h-8 gap-2 mt-3 */
+.controls { padding: 0 1rem 0.75rem; }
+.filters { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.filters a { height: 2rem; }
+.list { border-top: 1px solid var(--border); }

@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Suspense, useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -122,8 +123,7 @@ function VerifyEmailContent() {
   return (
     <div className={styles.screen}>
       <div className={styles.card}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/markt-text-logo.png" alt="Markt" className={styles.logo} />
+        <BrandLogo variant="horizontal" className={styles.logo} />
 
         {done ? (
           <>

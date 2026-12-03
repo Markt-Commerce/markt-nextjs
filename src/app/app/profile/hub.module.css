@@ -1,0 +1,41 @@
+/* Mobile (tabs)/profile.tsx: centred identity, px-6 pt-6 pb-6, 88 avatar, 22px name */
+.identity { display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1.5rem; background: var(--surface); text-align: center; }
+.identity h1 { margin: 0.75rem 0 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.025em; color: var(--text); }
+.identity p { margin: 0.125rem 0 0; font-size: 0.875rem; color: var(--text-subtle); }
+.roleChip { margin-top: 1rem; padding: 0.375rem 0.75rem; border-radius: 999px; background: var(--brand); color: var(--brand-contrast); font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.actions { display: flex; gap: 0.625rem; margin-top: 1.25rem; width: 100%; }
+.formFill { flex: 1; display: flex; }
+.secondary, .ink {
+  flex: 1;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.secondary { background: var(--surface-sunken); color: var(--text); }
+.secondary:hover { background: var(--border); }
+.ink { background: var(--text); color: var(--bg); width: 100%; }
+.ink:hover { opacity: 0.88; }
+
+/* GamificationStrip */
+.strip { display: flex; align-items: center; gap: 0.75rem; margin: 0 1rem 0.5rem; padding: 0.75rem 0.875rem; border-radius: 16px; border: 1px solid var(--border); color: inherit; text-decoration: none; }
+.strip:hover { background: var(--surface-hover); }
+.stripIcon { width: 2.25rem; height: 2.25rem; border-radius: 12px; background: var(--brand-soft); color: var(--brand-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stripText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.stripTop { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; color: var(--text); }
+.stripBar { height: 0.375rem; border-radius: 999px; background: var(--surface-sunken); overflow: hidden; }
+.stripBar span { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+.stripMeta { font-size: 0.75rem; color: var(--text-subtle); }
+.stripChevron { color: var(--text-subtle); flex-shrink: 0; }
+
+.rowButton { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.rowButton:hover > * { background-color: var(--surface-hover); }
+.end { height: 2rem; }

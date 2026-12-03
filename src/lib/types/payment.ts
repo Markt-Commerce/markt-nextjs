@@ -21,5 +21,5 @@ export interface PaymentList {
 }
 
 export function formattedAmount(payment: Payment): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: payment.currency || 'USD' }).format(payment.amount);
+  return new Intl.NumberFormat('en-NG', { style: 'currency', currency: payment.currency || 'NGN' }).format(payment.amount);
 }

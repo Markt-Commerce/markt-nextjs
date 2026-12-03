@@ -1,0 +1,6 @@
+/* Mobile discoverShops: SearchField mx-4 mb-3, one FilterRail, 12px scope line, list px-4 */
+.controls { padding-top: 0.75rem; }
+.search { margin: 0 1rem 0.75rem; }
+.railIcon { color: var(--text-subtle); flex-shrink: 0; }
+.scope { margin: 0; padding: 0.75rem 1rem 0.5rem; font-size: 0.75rem; color: var(--text-subtle); }
+.list { display: grid; gap: 1rem; padding: 0.5rem 1rem 1.5rem; }

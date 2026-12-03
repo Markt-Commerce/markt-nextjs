@@ -35,7 +35,7 @@ export default function CreateRequestPage() {
         <div className={styles.row}>
           <div className={styles.field}>
             <label htmlFor="budget">Budget (optional)</label>
-            <input id="budget" name="budget" type="number" min={0} className={styles.input} placeholder="$" />
+            <input id="budget" name="budget" type="number" min={0} className={styles.input} placeholder="₦" />
           </div>
           <div className={styles.field}>
             <label htmlFor="expires_at">Expires (optional)</label>

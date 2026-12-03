@@ -1,5 +1,6 @@
 'use server';
 
+import { setLeaderboardOptOut } from '@/lib/api/people';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ApiError } from '@/lib/api/client';
@@ -39,7 +40,7 @@ export async function switchRoleAction(): Promise<void> {
     // Surfaced implicitly — the role badge just won't change.
   }
   revalidatePath('/app', 'layout');
-  redirect('/app/dashboard');
+  redirect('/app/home');
 }
 
 export async function enableBuyerAction(_prev: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
@@ -71,4 +72,13 @@ export async function enableSellerAction(_prev: SettingsFormState, formData: For
   revalidatePath('/app/settings');
   revalidatePath('/app', 'layout');
   return { success: true };
+}
+
+export async function setLeaderboardAction(optOut: boolean): Promise<{ ok: boolean }> {
+  try {
+    await setLeaderboardOptOut(optOut, await getForwardedCookie());
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
 }

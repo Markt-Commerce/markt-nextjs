@@ -64,8 +64,8 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
       ].filter(([, v]) => v) as [string, string][])
     : [];
   // Procurement amounts are in naira like the rest of Markt Business; the
-  // consumer request pages still show "$", as they did before.
-  const money = (amount: number) => (isProcurement ? formatNaira(amount) : `$${amount.toFixed(2)}`);
+  // Naira everywhere, as on mobile.
+  const money = (amount: number) => (isProcurement ? formatNaira(amount) : formatNaira(amount));
   const myOffer = user.seller_account ? request.offers.find((o) => o.seller_id === user.seller_account!.id) : undefined;
   const replies = request.offers.length;
 

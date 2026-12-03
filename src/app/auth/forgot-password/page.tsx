@@ -4,7 +4,7 @@ import { ResetForm } from './reset-form';
 
 export default async function ForgotPasswordPage() {
   const user = await getSession();
-  if (user) redirect('/app/dashboard');
+  if (user) redirect('/app/home');
 
   return <ResetForm />;
 }
