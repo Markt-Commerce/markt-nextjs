@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
@@ -34,7 +35,7 @@ interface HomeSearchParams {
  */
 export default async function HomePage({ searchParams }: { searchParams: Promise<HomeSearchParams> }) {
   const user = await getSession();
-  if (user) redirect('/app/marketplace');
+  if (user) redirect('/app/home');
 
   const sp = await searchParams;
   const page = Number(sp.page) || 1;
@@ -76,8 +77,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand} aria-label="Markt home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/markt-text-logo.png" alt="Markt" className={styles.logo} />
+            <BrandLogo variant="horizontal" className={styles.logo} />
           </Link>
           <div className={styles.headerActions}>
             <ThemeToggle className={styles.iconButton} size={16} />

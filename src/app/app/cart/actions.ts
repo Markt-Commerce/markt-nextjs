@@ -55,6 +55,7 @@ export async function updateCartItemAction(itemId: number, quantity: number): Pr
   }
 
   revalidatePath('/app/cart');
+  revalidatePath('/app/orders');
   revalidatePath('/app', 'layout');
   return { success: true };
 }
@@ -67,6 +68,7 @@ export async function removeCartItemAction(itemId: number): Promise<CartActionSt
   }
 
   revalidatePath('/app/cart');
+  revalidatePath('/app/orders');
   revalidatePath('/app', 'layout');
   return { success: true };
 }
@@ -78,6 +80,7 @@ export async function applyCouponAction(_prev: CartActionState, formData: FormDa
   try {
     const res = await applyCoupon(code, await getForwardedCookie());
     revalidatePath('/app/cart');
+  revalidatePath('/app/orders');
     return { success: true, message: res.message ?? 'Coupon applied' };
   } catch (err) {
     return { error: errorMessage(err, 'Invalid or expired coupon code.') };

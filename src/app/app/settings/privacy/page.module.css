@@ -115,3 +115,5 @@
 @media (prefers-reduced-motion: reduce) {
   .savedBar { animation: none; }
 }
+
+.formBody { padding: 1rem 1rem 3rem; }

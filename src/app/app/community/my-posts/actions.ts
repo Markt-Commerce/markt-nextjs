@@ -17,7 +17,7 @@ export async function changePostStatusAction(postId: string, action: PostStatusA
     return { error: 'Could not update that post. Try again.' };
   }
   revalidatePath('/app/community/my-posts');
-  revalidatePath('/app/community/social-feed');
+  revalidatePath('/app/home');
   return {};
 }
 
@@ -29,6 +29,6 @@ export async function deletePostAction(postId: string): Promise<ManageState> {
     return { error: 'Could not delete that post. Try again.' };
   }
   revalidatePath('/app/community/my-posts');
-  revalidatePath('/app/community/social-feed');
+  revalidatePath('/app/home');
   return {};
 }

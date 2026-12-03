@@ -1,9 +1,13 @@
 import 'server-only';
 import { apiFetch } from './client';
-import type { Cart, CartItem } from '@/lib/types/cart';
+import type { Cart, CartGroup, CartItem } from '@/lib/types/cart';
 
 export async function getCart(cookie: string | undefined): Promise<Cart> {
   return apiFetch<Cart>('/cart/', { cookie, cache: 'no-store' });
+}
+
+export async function getCartGroups(cookie: string | undefined): Promise<{ groups: CartGroup[]; total_items: number }> {
+  return apiFetch<{ groups: CartGroup[]; total_items: number }>('/cart/groups', { cookie, cache: 'no-store' });
 }
 
 export async function addCartItem(productId: string, quantity: number, cookie: string | undefined): Promise<void> {

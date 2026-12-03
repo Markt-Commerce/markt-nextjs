@@ -41,7 +41,7 @@ export async function createPostAction(_prev: PostFormState, formData: FormData)
     return { error: 'Could not post. Try again.' };
   }
 
-  revalidatePath('/app/community/social-feed');
+  revalidatePath('/app/home');
   return {};
 }
 
@@ -51,7 +51,7 @@ export async function toggleLikeAction(postId: string): Promise<void> {
   } catch {
     // Best-effort — button already reflects the toggle optimistically.
   }
-  revalidatePath('/app/community/social-feed');
+  revalidatePath('/app/home');
   revalidatePath(`/app/community/post/${postId}`);
 }
 
