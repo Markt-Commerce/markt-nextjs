@@ -153,4 +153,17 @@
 
 .dangerBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+.primaryBtn {
+  border: 0;
+  background: var(--brand);
+  color: var(--brand-contrast);
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primaryBtn:hover { background: var(--brand-hover); }
+.primaryBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .noteText { font-size: 0.78rem; color: var(--text-subtle); }

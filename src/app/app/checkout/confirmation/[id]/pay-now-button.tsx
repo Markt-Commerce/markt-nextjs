@@ -1,16 +1,18 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { initiatePaymentAction } from './actions';
+import { initiatePaymentAction, initiateHandoverPaymentAction } from './actions';
 import styles from './page.module.css';
 
-export function PayNowButton({ orderId }: { orderId: string }) {
+export function PayNowButton({ orderId, handover = false }: { orderId: string; handover?: boolean }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState('');
 
   const onClick = () => {
     startTransition(async () => {
-      const result = await initiatePaymentAction(orderId);
+      const result = handover
+        ? await initiateHandoverPaymentAction(orderId)
+        : await initiatePaymentAction(orderId);
       if (result.url) {
         window.location.href = result.url;
       } else {

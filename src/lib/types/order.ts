@@ -83,6 +83,10 @@ export interface BuyerOrder {
   created_at: string;
   /** Placed by a Markt Business account (stamped when ordered). */
   is_business?: boolean;
+  /** A completed payment exists. Under payment-at-handover an order sits at
+   * ready_for_delivery whether or not it's been paid, so this is what tells
+   * "Pay now" apart from "already paid, awaiting delivery". */
+  paid?: boolean;
 }
 
 export interface Order extends BuyerOrder {

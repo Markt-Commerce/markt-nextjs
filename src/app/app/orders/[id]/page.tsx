@@ -3,9 +3,12 @@ import { Check, Truck, XCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { getForwardedCookie } from '@/lib/api/session';
 import { getOrder, trackOrder } from '@/lib/api/orders';
+import { getPaymentConfig } from '@/lib/api/payments';
+import { safeFetch } from '@/lib/api/safe';
 import { getProduct } from '@/lib/api/products';
 import { primaryImageUrl } from '@/lib/types/product';
 import { CancelButton } from './cancel-button';
+import { HandoverPayButton } from './handover-pay-button';
 import styles from './page.module.css';
 import { formatNaira } from '@/lib/types/business';
 
@@ -57,10 +60,24 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   const tracking = await trackOrder(id, cookie).catch(() => null);
   const products = await Promise.all(order.items.map((item) => getProduct(item.product_id, cookie).catch(() => null)));
+  const config = await safeFetch(() => getPaymentConfig(cookie), {
+    payment_mode: 'escrow',
+    payment_at_handover: false,
+    currency: 'NGN',
+  });
 
   const address = order.shipping_address;
   const stopped = STOPPED.has(order.status);
   const currentStep = journeyIndex(order.status);
+
+  // Payment-at-handover: offer "Pay for this order" once it's out for delivery
+  // and not yet paid. The backend refuses until the rider is at the door, so an
+  // early tap just surfaces that message rather than charging prematurely.
+  const canPayAtHandover =
+    config.payment_at_handover &&
+    !order.paid &&
+    !stopped &&
+    (order.status === 'ready_for_delivery' || order.status === 'shipped');
 
   return (
     <div className={styles.page}>
@@ -177,6 +194,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <span>{formatNaira(order.total)}</span>
         </div>
       </div>
+
+      {canPayAtHandover && (
+        <div className={styles.section}>
+          <p className={styles.sectionTitle}>Payment</p>
+          <p className={styles.noteText} style={{ marginBottom: '0.5rem' }}>
+            Pay when your order reaches you. You can start the payment as soon as your rider is at the door.
+          </p>
+          <HandoverPayButton orderId={order.id} />
+        </div>
+      )}
 
       {CANCELLABLE.has(order.status) && <CancelButton orderId={order.id} />}
     </div>
