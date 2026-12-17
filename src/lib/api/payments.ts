@@ -24,3 +24,31 @@ export async function initializePayment(orderId: string, cookie: string | undefi
     body: { order_id: orderId },
   });
 }
+
+// Public payment configuration -- lets this build adapt to whichever server it
+// points at: "escrow" (charge at checkout) or "handover" (place the order and
+// pay at the door, which is the model Paystack approved for the live account).
+export interface PaymentConfig {
+  payment_mode: 'escrow' | 'handover' | string;
+  payment_at_handover: boolean;
+  currency: string;
+  paystack_public_key?: string;
+}
+
+export async function getPaymentConfig(cookie: string | undefined): Promise<PaymentConfig> {
+  return apiFetch<PaymentConfig>('/payments/config', { cookie, cache: 'no-store' });
+}
+
+// Start the at-handover charge for an order whose goods are ready to hand
+// over. The single charge is split to the seller and rider subaccounts; the
+// backend refuses (400) until a rider is at the door with the goods, and 409s
+// if the order is already paid.
+export async function initializeHandoverPayment(
+  orderId: string,
+  cookie: string | undefined,
+): Promise<PaymentInitializeResponse> {
+  return apiFetch<PaymentInitializeResponse>(
+    `/payments/handover/${encodeURIComponent(orderId)}/initialize`,
+    { method: 'POST', cookie, body: {} },
+  );
+}
